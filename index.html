@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeerSolve School — Classmates Helping Classmates</title>
+
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --ai-purple: #7c3aed;
+      --ai-bg: #f5f3ff;
+      --ai-border: #ddd6fe;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --urgent: #dc2626;
+      --urgent-bg: #fee2e2;
+      --gold: #d97706;
+      --gold-bg: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+      width: 100%;
+    }
+
+    /* AUTH SCREEN (Login / Register) */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 55%, #6366f1 100%);
+    }
+
+    .auth-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      padding: 30px 26px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .auth-logo {
+      font-size: 1.75rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .auth-logo span {
+      color: var(--primary);
+    }
+
+    .auth-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      padding: 8px;
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .logo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .logo span {
+      color: var(--primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-chip {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--urgent);
+      cursor: pointer;
+    }
+
+    /* COMMON UI */
+    .page {
+      display: none;
+      padding: 24px 0 60px;
+      flex: 1;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      background: var(--surface);
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-ai {
+      background: var(--ai-bg);
+      color: var(--ai-purple);
+      border: 1px solid var(--ai-border);
+    }
+
+    .btn-ai:hover {
+      background: #ede9fe;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    /* DASHBOARD */
+    .dash-banner {
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 780px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat-box strong {
+      font-size: 1.65rem;
+      color: var(--primary);
+      display: block;
+    }
+
+    .stat-box span {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .dash-cols {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .dash-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* DOUBT FEED */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tag-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tag-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .doubt-card {
+      border-left: 5px solid var(--primary);
+    }
+
+    .doubt-card.resolved {
+      border-left-color: var(--success);
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge.topic {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .badge.resolved {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge.urgent {
+      background: var(--urgent-bg);
+      color: var(--urgent);
+    }
+
+    .meta {
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .note-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      color: #1e293b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.86rem;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    /* AI STUDY BUDDY BOX */
+    .ai-box {
+      background: var(--ai-bg);
+      border: 1px solid var(--ai-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+      font-size: 0.91rem;
+    }
+
+    .ai-box-header {
+      font-weight: 800;
+      color: var(--ai-purple);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* REPLIES */
+    .replies-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .reply-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .reply-item.accepted {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .reply-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .reply-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .mini-btn.accept {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .mini-btn.saved {
+      background: var(--gold-bg);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .reply-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .reply-form input {
+      flex: 1;
+      font-size: 0.9rem;
+    }
+
+    /* PROFILE */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .profile-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 16px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. STUDENT REGISTRATION & LOGIN ==================== -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">🎒 Peer<span>Solve</span> School</div>
+      <p class="auth-sub">Classmates Helping Classmates • AI Study Buddy</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="toggleAuthMode('login')">Student Login</button>
+        <button class="auth-tab" id="tabRegister" onclick="toggleAuthMode('register')">New Student</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label>School Email or Student ID</label>
+          <input type="email" id="loginEmail" placeholder="diksha@school.edu" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">Enter Classroom Dashboard</button>
+        <button type="button" class="btn btn-outline" style="width: 100%;" onclick="quickDemoLogin()">
+          ⚡ 1-Click School Demo Login
+        </button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" style="display: none;">
+        <div class="form-group">
+          <label>Student Full Name</label>
+          <input type="text" id="regName" placeholder="e.g., Diksha Kadam" required />
+        </div>
+        <div class="form-group">
+          <label>School Email</label>
+          <input type="email" id="regEmail" placeholder="diksha@school.edu" required />
+        </div>
+        <div class="form-group">
+          <label>Class / Grade</label>
+          <select id="regGrade">
+            <option value="Class 6">Class 6</option>
+            <option value="Class 7">Class 7</option>
+            <option value="Class 8">Class 8</option>
+            <option value="Class 9">Class 9</option>
+            <option value="Class 10" selected>Class 10</option>
+            <option value="Class 11">Class 11</option>
+            <option value="Class 12">Class 12</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Create Password</label>
+          <input type="password" id="regPassword" placeholder="Minimum 4 characters" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Join School Study Group</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN LOGGED-IN APP ==================== -->
+  <div id="appShell" style="display: none; flex-direction: column; min-height: 100vh;">
+
+    <!-- TOP NAVBAR -->
+    <header class="navbar">
+      <div class="container nav-wrap">
+        <div class="logo" onclick="switchPage('dashboard')">🎒 Peer<span>Solve</span></div>
+
+        <nav class="nav-links">
+          <button class="nav-btn active" data-page="dashboard" onclick="switchPage('dashboard')">Dashboard</button>
+          <button class="nav-btn" data-page="feed" onclick="switchPage('feed')">Class Doubts</button>
+          <button class="nav-btn" data-page="ask" onclick="switchPage('ask')">+ Ask a Doubt</button>
+          <button class="nav-btn" data-page="saved" onclick="switchPage('saved')">Saved Notes</button>
+          <button class="nav-btn" data-page="profile" onclick="switchPage('profile')">My Profile</button>
+        </nav>
+
+        <div class="nav-user">
+          <span class="user-chip" onclick="switchPage('profile')" id="navUserName">Student</span>
+          <button class="logout-btn" onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. STUDENT DASHBOARD ==================== -->
+    <main id="page-dashboard" class="page active container">
+      <div class="dash-banner">
+        <div>
+          <span style="background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;" id="dashGradeBadge">Class 10</span>
+          <h1 style="font-size: 1.65rem; margin: 6px 0 4px;">Hi, <span id="dashUserName">Student</span>! 👋</h1>
+          <p style="color: #dbeafe; font-size: 0.94rem;">Stuck on homework or exam revision? Ask your classmates or use the AI Study Buddy!</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn" style="background: #fff; color: var(--primary-dark);" onclick="switchPage('ask')">+ Ask a Doubt</button>
+          <button class="btn" style="background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);" onclick="switchPage('feed')">Help Classmates</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <strong id="statMyDoubts">0</strong>
+          <span>Doubts You Asked</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statMyReplies">0</strong>
+          <span>Classmates Helped</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statSavedCount">0</strong>
+          <span>Saved Revision Notes</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statMyPoints">0 ⭐</strong>
+          <span>Star Points Earned</span>
+        </div>
+      </div>
+
+      <div class="dash-cols">
+        <div class="card">
+          <h3 style="margin-bottom: 12px;">🙋 Classmates Waiting for Help</h3>
+          <div id="dashOpenList"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 12px;">🏆 Top Class Helpers</h3>
+          <div id="dashLeaderboard"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 4 & 5. DOUBT FEED + SEARCH BY SUBJECT & CHAPTER ==================== -->
+    <main id="page-feed" class="page container">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+        <div>
+          <h2 class="section-title">Classroom Doubt Exchange</h2>
+          <p class="section-sub" style="margin-bottom: 0;">Search by school subject or chapter, get AI Study Hints, and help classmates.</p>
+        </div>
+        <button class="btn btn-primary" onclick="switchPage('ask')">+ Ask a Doubt</button>
+      </div>
+
+      <!-- Search by Subject & Topic -->
+      <div class="filter-grid">
+        <input type="text" id="searchInput" placeholder="Search question or keyword..." />
+        <input type="text" id="topicFilterInput" placeholder="Filter by chapter/topic (e.g., Algebra, Light)..." />
+        <select id="statusFilter">
+          <option value="all">Status: All Doubts</option>
+          <option value="open">Needs Help (Open)</option>
+          <option value="resolved">Solved Only</option>
+        </select>
+      </div>
+
+      <div class="tag-row" id="subjectFilters">
+        <button class="tag-btn active" data-subject="All">All Subjects</button>
+        <button class="tag-btn" data-subject="Mathematics">Mathematics</button>
+        <button class="tag-btn" data-subject="Science">Science</button>
+        <button class="tag-btn" data-subject="English">English</button>
+        <button class="tag-btn" data-subject="Social Studies">Social Studies</button>
+        <button class="tag-btn" data-subject="Computer Science">Computer Science</button>
+      </div>
+
+      <div id="doubtFeed"></div>
+    </main>
+
+    <!-- ==================== 3 & 6. ASK DOUBT + AI STUDY BUDDY ==================== -->
+    <main id="page-ask" class="page container">
+      <h2 class="section-title">Ask a Doubt to Your Classmates</h2>
+      <p class="section-sub">No question is too small! Post your doubt or try our AI Study Buddy for a step-by-step hint.</p>
+
+      <div class="dash-cols">
+        <div class="card">
+          <form id="doubtForm">
+            <div class="form-group">
+              <label>Your Question / Doubt Title *</label>
+              <input type="text" id="doubtTitle" placeholder="e.g., How do we balance chemical equations step by step?" required />
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div class="form-group">
+                <label>Subject *</label>
+                <select id="doubtSubject">
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Science">Science</option>
+                  <option value="English">English</option>
+                  <option value="Social Studies">Social Studies</option>
+                  <option value="Computer Science">Computer Science</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Chapter / Topic *</label>
+                <input type="text" id="doubtTopic" placeholder="e.g., Quadratic Equations, Photosynthesis" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Explain Where You Got Stuck *</label>
+              <textarea id="doubtDesc" rows="4" placeholder="Write what you tried or which step is confusing..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Equation / Formula / Code (Optional)</label>
+              <textarea id="doubtCode" rows="2" placeholder="e.g., 2x² + 5x - 3 = 0  or  H2 + O2 -> H2O"></textarea>
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" id="doubtUrgent" style="width: auto;" />
+              <label for="doubtUrgent" style="margin-bottom: 0;">Exam / Homework Tomorrow (Mark Urgent)</label>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-ai" onclick="previewAIHint()">✨ Ask AI Study Buddy First</button>
+              <button type="submit" class="btn btn-primary" style="flex: 1;">Post Doubt to Classmates</button>
+            </div>
+          </form>
+
+          <div id="askAiPreview" class="ai-box" style="display: none; margin-top: 16px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 10px;">🌟 Classroom Rules & Tips</h3>
+          <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 12px;">
+            1. <strong>Be kind & encouraging:</strong> Everyone learns at their own pace.
+          </p>
+          <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 12px;">
+            2. <strong>Explain the steps:</strong> Don't just write the final number—show how you solved it!
+          </p>
+          <p style="font-size: 0.9rem; color: var(--muted);">
+            3. <strong>Save good answers:</strong> Bookmark clear explanations to revise before unit tests and finals.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 8. SAVED REVISION NOTES ==================== -->
+    <main id="page-saved" class="page container">
+      <h2 class="section-title">🔖 Saved Revision Notes</h2>
+      <p class="section-sub">Helpful answers from your classmates saved for quick exam revision.</p>
+      <div id="savedAnswersList"></div>
+    </main>
+
+    <!-- ==================== 7. STUDENT PROFILE ==================== -->
+    <main id="page-profile" class="page container">
+      <div class="card">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">S</div>
+          <div>
+            <h2 id="profileName">Student Name</h2>
+            <p style="color: var(--muted); font-size: 0.92rem;" id="profileEmail">student@school.edu</p>
+            <div style="display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap;">
+              <span class="badge" id="profileGrade">Class 10</span>
+              <span class="badge resolved" id="profileRankBadge">🌟 Rising Study Buddy</span>
+            </div>
+          </div>
+          <div style="margin-left: auto; text-align: right;">
+            <span style="font-size: 0.82rem; color: var(--muted);">Total Star Points</span>
+            <h2 style="color: var(--primary);" id="profilePoints">0 ⭐</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-cols">
+        <div class="card">
+          <h3 style="margin-bottom: 12px;">📌 Doubts You Asked</h3>
+          <div id="profileMyDoubts"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom: 12px;">💬 Answers You Shared</h3>
+          <div id="profileMyAnswers"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-outline" onclick="resetDemoData()">Reset Classroom Demo Data</button>
+    </main>
+
+    <footer>
+      <div class="container">
+        PeerSolve School Edition • Safe Peer-to-Peer Learning & AI Study Buddy
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ==================== SCHOOL SAMPLE SEED DATA ====================
+    const SEED_DOUBTS = [
+      {
+        id: 1,
+        title: "How do we find the roots of a quadratic equation by factorization?",
+        subject: "Mathematics",
+        topic: "Quadratic Equations",
+        desc: "I get confused about how to split the middle term in equations like x² + 7x + 12 = 0. Can someone explain the trick?",
+        code: "x² + 7x + 12 = 0  -->  Find two numbers that multiply to 12 and add to 7",
+        author: "Aarav Patil (Class 10)",
+        urgent: false,
+        resolved: true,
+        aiHint: "",
+        replies: [
+          {
+            id: 101,
+            author: "Diya Sharma (Class 10)",
+            text: "Look at the last number (12) and the middle number (7). List factor pairs of 12: (1×12), (2×6), (3×4). Since 3 + 4 = 7, split 7x into 3x + 4x! Then factor by grouping: (x + 3)(x + 4) = 0, so x = -3 or x = -4.",
+            upvotes: 7,
+            accepted: true
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Why does a concave mirror form a real image while a convex mirror doesn't?",
+        subject: "Science",
+        topic: "Light - Reflection & Refraction",
+        desc: "In our Physics ray diagrams, reflected rays actually meet in front of a concave mirror, but for a convex mirror we extend them backwards. Why?",
+        code: "Mirror Formula: 1/f = 1/v + 1/u",
+        author: "Rohan Deshmukh (Class 10)",
+        urgent: true,
+        resolved: false,
+        aiHint: "",
+        replies: [
+          {
+            id: 102,
+            author: "Sneha Joshi (Class 10)",
+            text: "Because a concave mirror curves inward and converges parallel light rays to a real focus in front of the mirror. A convex mirror curves outward and diverges rays, so they only appear to meet behind the mirror (virtual image).",
+            upvotes: 4,
+            accepted: false
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "Difference between 'affect' and 'effect' in exam grammar questions?",
+        subject: "English",
+        topic: "Grammar & Vocabulary",
+        desc: "I always mix up when to write 'affect' vs 'effect' in fill-in-the-blank sentences.",
+        code: "",
+        author: "Kabir Kulkarni (Class 9)",
+        urgent: false,
+        resolved: false,
+        aiHint: "",
+        replies: []
+      }
+    ];
+
+    // ==================== STATE MANAGEMENT ====================
+    let users = JSON.parse(localStorage.getItem("pss_users")) || [
+      {
+        name: "Diksha Kadam",
+        email: "diksha@school.edu",
+        password: "123",
+        grade: "Class 10"
+      }
+    ];
+
+    let currentUser = JSON.parse(localStorage.getItem("pss_currentUser")) || null;
+    let doubts = JSON.parse(localStorage.getItem("pss_doubts")) || SEED_DOUBTS;
+    let savedReplyIds = JSON.parse(localStorage.getItem("pss_saved")) || [101];
+
+    let selectedSubject = "All";
+    let searchQuery = "";
+    let topicQuery = "";
+    let statusFilter = "all";
+
+    function saveAllState() {
+      localStorage.setItem("pss_users", JSON.stringify(users));
+      localStorage.setItem("pss_currentUser", JSON.stringify(currentUser));
+      localStorage.setItem("pss_doubts", JSON.stringify(doubts));
+      localStorage.setItem("pss_saved", JSON.stringify(savedReplyIds));
+    }
+
+    function getUserDisplayName(user) {
+      return `${user.name} (${user.grade})`;
+    }
+
+    // ==================== 1. AUTHENTICATION ====================
+    function toggleAuthMode(mode) {
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("loginForm").style.display = mode === "login" ? "block" : "none";
+      document.getElementById("registerForm").style.display = mode === "register" ? "block" : "none";
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const grade = document.getElementById("regGrade").value;
+      const password = document.getElementById("regPassword").value;
+
+      if (users.some((u) => u.email === email)) {
+        alert("This school email is already registered. Please login!");
+        toggleAuthMode("login");
+        return;
+      }
+
+      const newUser = { name, email, password, grade };
+      users.push(newUser);
+      currentUser = newUser;
+      saveAllState();
+      enterApp();
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      const found = users.find((u) => u.email === email && u.password === password);
+      if (!found) {
+        alert("Invalid email or password. Tip: Click '1-Click School Demo Login' or register as a new student!");
+        return;
+      }
+
+      currentUser = found;
+      saveAllState();
+      enterApp();
+    });
+
+    function quickDemoLogin() {
+      currentUser = users[0];
+      saveAllState();
+      enterApp();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem("pss_currentUser");
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("authScreen").style.display = "flex";
+    }
+
+    function enterApp() {
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "flex";
+      document.getElementById("navUserName").textContent = `${currentUser.name} • ${currentUser.grade}`;
+      document.getElementById("dashUserName").textContent = currentUser.name.split(" ")[0];
+      document.getElementById("dashGradeBadge").textContent = currentUser.grade;
+      switchPage("dashboard");
+    }
+
+    // ==================== PAGE NAVIGATION ====================
+    function switchPage(pageName) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.getElementById(`page-${pageName}`).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.page === pageName);
+      });
+
+      renderAll();
+    }
+
+    // ==================== 6. SCHOOL AI STUDY BUDDY ====================
+    function generateSchoolAIHint(subject, topic, title, desc) {
+      const text = `${subject} ${topic} ${title} ${desc}`.toLowerCase();
+
+      if (subject === "Mathematics" || text.includes("equation") || text.includes("triangle") || text.includes("algebra")) {
+        return `
+          <strong>Step-by-Step Math Hint (${topic || "Mathematics"}):</strong><br/>
+          1. <strong>Write Down What Is Given:</strong> List the known numbers, variables, and what the question asks you to find.<br/>
+          2. <strong>Pick the Right Formula:</strong> Connect <em>${topic || "the problem"}</em> to the standard identity or rule from your textbook chapter.<br/>
+          3. <strong>Check Your Signs:</strong> Be careful with <code>+</code> and <code>-</code> signs when moving terms across the <code>=</code> sign, then substitute your answer back to verify!
+        `;
+      }
+
+      if (subject === "Science" || text.includes("mirror") || text.includes("chemical") || text.includes("cell")) {
+        return `
+          <strong>Step-by-Step Science Hint (${topic || "Science"}):</strong><br/>
+          1. <strong>Identify the Concept:</strong> Ask whether this involves a physical law, chemical reaction, or biological process in <em>${topic || "Science"}</em>.<br/>
+          2. <strong>Cause & Effect:</strong> Trace what happens first (for example: how light rays bend, or how reactants rearrange) and why.<br/>
+          3. <strong>Diagram Tip:</strong> Drawing a quick labeled sketch in your notebook often makes the answer obvious!
+        `;
+      }
+
+      if (subject === "English") {
+        return `
+          <strong>Step-by-Step English Hint (${topic || "Grammar"}):</strong><br/>
+          1. <strong>Memory Trick:</strong> For <em>Affect vs. Effect</em>, remember <strong>RAVEN</strong>: <strong>R</strong>emember <strong>A</strong>ffect is a <strong>V</strong>erb (action), <strong>E</strong>ffect is a <strong>N</strong>oun (result).<br/>
+          2. <strong>Read Out Loud:</strong> Replace the blank with a simpler action word or noun to see which fits the sentence structure.
+        `;
+      }
+
+      if (subject === "Computer Science") {
+        return `
+          <strong>Step-by-Step Coding Hint (${topic || "Computer Science"}):</strong><br/>
+          1. <strong>Dry Run on Paper:</strong> Trace the variable values line by line for a small input.<br/>
+          2. <strong>Check Conditions:</strong> Verify loop start/end conditions and indentation/brackets.
+        `;
+      }
+
+      return `
+        <strong>AI Study Buddy Hint (${topic || subject}):</strong><br/>
+        1. <strong>Break It Into Small Parts:</strong> Underline the key terms in <em>"${title}"</em>.<br/>
+        2. <strong>Recall Key Points:</strong> Think of 2–3 main points from your <strong>${topic || subject}</strong> chapter notes.<br/>
+        3. <strong>Write in Your Own Words:</strong> Structure your answer with a clear definition followed by an example.
+      `;
+    }
+
+    function triggerAIOnDoubt(doubtId) {
+      const doubt = doubts.find((d) => d.id === doubtId);
+      if (!doubt) return;
+      doubt.aiHint = generateSchoolAIHint(doubt.subject, doubt.topic, doubt.title, doubt.desc);
+      saveAllState();
+      renderDoubts();
+    }
+
+    function previewAIHint() {
+      const title = document.getElementById("doubtTitle").value.trim() || "your question";
+      const subject = document.getElementById("doubtSubject").value;
+      const topic = document.getElementById("doubtTopic").value.trim() || subject;
+      const desc = document.getElementById("doubtDesc").value.trim();
+
+      const previewBox = document.getElementById("askAiPreview");
+      previewBox.style.display = "block";
+      previewBox.innerHTML = `
+        <div class="ai-box-header">✨ AI Study Buddy Hint (Guides you without spoiling the answer!)</div>
+        <div>${generateSchoolAIHint(subject, topic, title, desc)}</div>
+      `;
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function calculateScores() {
+      const scores = {};
+      doubts.forEach((d) => {
+        d.replies.forEach((r) => {
+          if (!scores[r.author]) scores[r.author] = 0;
+          scores[r.author] += r.upvotes * 2 + (r.accepted ? 10 : 0);
+        });
+      });
+      return scores;
+    }
+
+    function renderAll() {
+      if (!currentUser) return;
+      renderDashboard();
+      renderDoubts();
+      renderSavedAnswers();
+      renderProfile();
+    }
+
+    function renderDashboard() {
+      const displayName = getUserDisplayName(currentUser);
+      const scores = calculateScores();
+      const myDoubts = doubts.filter((d) => d.author === displayName);
+      let myRepliesCount = 0;
+
+      doubts.forEach((d) => {
+        d.replies.forEach((r) => {
+          if (r.author === displayName) myRepliesCount++;
+        });
+      });
+
+      document.getElementById("statMyDoubts").textContent = myDoubts.length;
+      document.getElementById("statMyReplies").textContent = myRepliesCount;
+      document.getElementById("statSavedCount").textContent = savedReplyIds.length;
+      document.getElementById("statMyPoints").textContent = `${scores[displayName] || 0} ⭐`;
+
+      const openDoubts = doubts.filter((d) => !d.resolved);
+      const openList = document.getElementById("dashOpenList");
+      openList.innerHTML = openDoubts.length
+        ? openDoubts
+            .slice(0, 3)
+            .map(
+              (d) => `
+              <div style="padding: 10px 0; border-bottom: 1px solid var(--border);">
+                <span class="badge">${d.subject}</span>
+                <span class="badge topic">${d.topic}</span>
+                <p style="font-weight: 600; margin: 6px 0;">${d.title}</p>
+                <button class="mini-btn" onclick="switchPage('feed')">Help Classmate / AI Hint →</button>
+              </div>
+            `
+            )
+            .join("")
+        : `<p style="color: var(--muted);">Awesome! All classroom doubts are solved.</p>`;
+
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      document.getElementById("dashLeaderboard").innerHTML = sorted
+        .map(
+          ([name, pts], i) => `
+          <div style="display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border);">
+            <span><strong>#${i + 1}</strong> ${name}</span>
+            <strong style="color: var(--primary);">${pts} ⭐</strong>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderDoubts() {
+      const feed = document.getElementById("doubtFeed");
+      feed.innerHTML = "";
+
+      const filtered = doubts.filter((d) => {
+        const matchSub = selectedSubject === "All" || d.subject === selectedSubject;
+        const matchTopic = !topicQuery || d.topic.toLowerCase().includes(topicQuery);
+        const matchSearch =
+          !searchQuery ||
+          d.title.toLowerCase().includes(searchQuery) ||
+          d.desc.toLowerCase().includes(searchQuery) ||
+          d.topic.toLowerCase().includes(searchQuery);
+        const matchStatus =
+          statusFilter === "all" ||
+          (statusFilter === "open" && !d.resolved) ||
+          (statusFilter === "resolved" && d.resolved);
+
+        return matchSub && matchTopic && matchSearch && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `<div class="card"><p style="color: var(--muted);">No doubts found for this subject or chapter. Try another filter or ask your question!</p></div>`;
+        return;
+      }
+
+      filtered.forEach((doubt) => {
+        const card = document.createElement("div");
+        card.className = `card doubt-card ${doubt.resolved ? "resolved" : ""}`;
+
+        const repliesHTML = doubt.replies
+          .map((r) => {
+            const isSaved = savedReplyIds.includes(r.id);
+            return `
+              <div class="reply-item ${r.accepted ? "accepted" : ""}">
+                <div class="reply-head">
+                  <strong>${r.author} ${r.accepted ? "⭐ Best Answer" : ""}</strong>
+                  <span>👍 ${r.upvotes} helpful</span>
+                </div>
+                <p>${r.text}</p>
+                <div class="reply-actions">
+                  <button class="mini-btn" onclick="upvoteReply(${doubt.id}, ${r.id})">👍 Helpful</button>
+                  <button class="mini-btn ${isSaved ? "saved" : ""}" onclick="toggleSaveAnswer(${r.id})">
+                    ${isSaved ? "🔖 Saved" : "🔖 Save for Revision"}
+                  </button>
+                  ${
+                    !doubt.resolved
+                      ? `<button class="mini-btn accept" onclick="acceptSolution(${doubt.id}, ${r.id})">⭐ Mark Best Answer</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        card.innerHTML = `
+          <div class="badge-row">
+            <span class="badge">${doubt.subject}</span>
+            <span class="badge topic">📖 ${doubt.topic}</span>
+            ${doubt.urgent ? `<span class="badge urgent">Exam Tomorrow</span>` : ""}
+            <span class="badge ${doubt.resolved ? "resolved" : ""}">${doubt.resolved ? "Solved" : "Needs Help"}</span>
+            <span class="meta">Asked by ${doubt.author}</span>
+          </div>
+
+          <h3 style="margin-bottom: 6px;">${doubt.title}</h3>
+          <p style="color: #334155; font-size: 0.94rem;">${doubt.desc}</p>
+          ${doubt.code ? `<pre class="note-box">${escapeHTML(doubt.code)}</pre>` : ""}
+
+          <div style="margin-top: 12px;">
+            <button class="btn btn-ai" style="padding: 7px 14px; font-size: 0.84rem;" onclick="triggerAIOnDoubt(${doubt.id})">
+              ✨ ${doubt.aiHint ? "Refresh AI Study Hint" : "Ask AI Study Buddy"}
+            </button>
+          </div>
+
+          ${
+            doubt.aiHint
+              ? `<div class="ai-box">
+                  <div class="ai-box-header">✨ AI Study Buddy</div>
+                  <div>${doubt.aiHint}</div>
+                </div>`
+              : ""
+          }
+
+          <div class="replies-box">
+            ${repliesHTML || `<p style="color: var(--muted); font-size: 0.86rem; margin-bottom: 8px;">No classmate answers yet. Be the first to help!</p>`}
+            <form class="reply-form" onsubmit="addReply(event, ${doubt.id})">
+              <input type="text" placeholder="Explain step-by-step to help your classmate..." required />
+              <button type="submit" class="btn btn-primary" style="padding: 8px 14px;">Reply</button>
+            </form>
+          </div>
+        `;
+
+        feed.appendChild(card);
+      });
+    }
+
+    function renderSavedAnswers() {
+      const container = document.getElementById("savedAnswersList");
+      const savedItems = [];
+
+      doubts.forEach((d) => {
+        d.replies.forEach((r) => {
+          if (savedReplyIds.includes(r.id)) {
+            savedItems.push({ doubt: d, reply: r });
+          }
+        });
+      });
+
+      if (savedItems.length === 0) {
+        container.innerHTML = `<div class="card"><p style="color: var(--muted);">No saved revision notes yet! Click <strong>🔖 Save for Revision</strong> on any helpful answer in Class Doubts.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = savedItems
+        .map(
+          ({ doubt, reply }) => `
+          <div class="card">
+            <div class="badge-row">
+              <span class="badge">${doubt.subject}</span>
+              <span class="badge topic">📖 ${doubt.topic}</span>
+              <button class="mini-btn saved" style="margin-left: auto;" onclick="toggleSaveAnswer(${reply.id})">Remove Note</button>
+            </div>
+            <h4 style="margin-bottom: 8px;">Q: ${doubt.title}</h4>
+            <div class="reply-item accepted" style="margin-bottom: 0;">
+              <div class="reply-head">
+                <strong>Explained by ${reply.author}</strong>
+                <span>👍 ${reply.upvotes} helpful</span>
+              </div>
+              <p>${reply.text}</p>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderProfile() {
+      const displayName = getUserDisplayName(currentUser);
+      const scores = calculateScores();
+      const pts = scores[displayName] || 0;
+
+      document.getElementById("profileAvatar").textContent = currentUser.name.charAt(0).toUpperCase();
+      document.getElementById("profileName").textContent = currentUser.name;
+      document.getElementById("profileEmail").textContent = currentUser.email;
+      document.getElementById("profileGrade").textContent = currentUser.grade;
+      document.getElementById("profilePoints").textContent = `${pts} ⭐`;
+      document.getElementById("profileRankBadge").textContent =
+        pts >= 20 ? "🏆 Super Class Mentor" : pts >= 10 ? "🌟 Helpful Classmate" : "🎒 Active Learner";
+
+      const myDoubts = doubts.filter((d) => d.author === displayName);
+      document.getElementById("profileMyDoubts").innerHTML = myDoubts.length
+        ? myDoubts
+            .map(
+              (d) => `
+              <div style="padding: 8px 0; border-bottom: 1px solid var(--border);">
+                <strong>${d.title}</strong>
+                <div style="font-size: 0.8rem; color: var(--muted);">${d.subject} • ${d.resolved ? "Solved" : "Open"}</div>
+              </div>
+            `
+            )
+            .join("")
+        : `<p style="color: var(--muted); font-size: 0.9rem;">You haven't asked any doubts yet.</p>`;
+
+      const myAnswers = [];
+      doubts.forEach((d) => {
+        d.replies.forEach((r) => {
+          if (r.author === displayName) myAnswers.push({ doubtTitle: d.title, reply: r });
+        });
+      });
+
+      document.getElementById("profileMyAnswers").innerHTML = myAnswers.length
+        ? myAnswers
+            .map(
+              (item) => `
+              <div style="padding: 8px 0; border-bottom: 1px solid var(--border);">
+                <div style="font-size: 0.8rem; color: var(--muted);">Question: ${item.doubtTitle}</div>
+                <p style="font-size: 0.9rem;">${item.reply.text}</p>
+              </div>
+            `
+            )
+            .join("")
+        : `<p style="color: var(--muted); font-size: 0.9rem;">You haven't answered a classmate's doubt yet.</p>`;
+    }
+
+    // ==================== ACTIONS & EVENT LISTENERS ====================
+    document.getElementById("doubtForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("doubtTitle").value.trim();
+      const subject = document.getElementById("doubtSubject").value;
+      const topic = document.getElementById("doubtTopic").value.trim();
+      const desc = document.getElementById("doubtDesc").value.trim();
+      const code = document.getElementById("doubtCode").value.trim();
+      const urgent = document.getElementById("doubtUrgent").checked;
+
+      doubts.unshift({
+        id: Date.now(),
+        title,
+        subject,
+        topic,
+        desc,
+        code,
+        author: getUserDisplayName(currentUser),
+        urgent,
+        resolved: false,
+        aiHint: "",
+        replies: []
+      });
+
+      saveAllState();
+      e.target.reset();
+      document.getElementById("askAiPreview").style.display = "none";
+      switchPage("feed");
+    });
+
+    function addReply(event, doubtId) {
+      event.preventDefault();
+      const input = event.target.querySelector("input");
+      const text = input.value.trim();
+      const doubt = doubts.find((d) => d.id === doubtId);
+
+      if (doubt && text) {
+        doubt.replies.push({
+          id: Date.now(),
+          author: getUserDisplayName(currentUser),
+          text,
+          upvotes: 1,
+          accepted: false
+        });
+        saveAllState();
+        renderAll();
+      }
+    }
+
+    function upvoteReply(doubtId, replyId) {
+      const doubt = doubts.find((d) => d.id === doubtId);
+      const reply = doubt?.replies.find((r) => r.id === replyId);
+      if (reply) {
+        reply.upvotes += 1;
+        saveAllState();
+        renderAll();
+      }
+    }
+
+    function acceptSolution(doubtId, replyId) {
+      const doubt = doubts.find((d) => d.id === doubtId);
+      const reply = doubt?.replies.find((r) => r.id === replyId);
+      if (doubt && reply) {
+        doubt.resolved = true;
+        reply.accepted = true;
+        saveAllState();
+        renderAll();
+      }
+    }
+
+    function toggleSaveAnswer(replyId) {
+      if (savedReplyIds.includes(replyId)) {
+        savedReplyIds = savedReplyIds.filter((id) => id !== replyId);
+      } else {
+        savedReplyIds.push(replyId);
+      }
+      saveAllState();
+      renderAll();
+    }
+
+    document.getElementById("subjectFilters").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("tag-btn")) return;
+      document.querySelectorAll(".tag-btn").forEach((b) => b.classList.remove("active"));
+      e.target.classList.add("active");
+      selectedSubject = e.target.dataset.subject;
+      renderDoubts();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value.toLowerCase();
+      renderDoubts();
+    });
+
+    document.getElementById("topicFilterInput").addEventListener("input", (e) => {
+      topicQuery = e.target.value.toLowerCase();
+      renderDoubts();
+    });
+
+    document.getElementById("statusFilter").addEventListener("change", (e) => {
+      statusFilter = e.target.value;
+      renderDoubts();
+    });
+
+    function resetDemoData() {
+      localStorage.removeItem("pss_doubts");
+      localStorage.removeItem("pss_saved");
+      doubts = JSON.parse(JSON.stringify(SEED_DOUBTS));
+      savedReplyIds = [101];
+      saveAllState();
+      renderAll();
+      alert("Classroom demo data restored!");
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, (tag) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        '"': "&quot;"
+      }[tag]));
+    }
+
+    if (currentUser) {
+      enterApp();
+    }
+  </script>
+</body>
+</html>
